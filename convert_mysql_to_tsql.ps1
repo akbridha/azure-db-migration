@@ -1,5 +1,12 @@
-$sourceFile = 'D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\hira_doc.sql'
-$outputFile = 'D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\hira_doc_tsql_full.sql'
+$baseDir = $PSScriptRoot
+if (-not $baseDir) { $baseDir = Get-Location }
+$sourceFile = Join-Path $baseDir 'raw\hira_doc.sql'
+$outputDir = Join-Path $baseDir 'convert_result'
+$outputFile = Join-Path $outputDir 'hira_doc_tsql_full.sql'
+
+if (-not (Test-Path $outputDir)) {
+	New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+}
 
 # Read the entire file
 $content = Get-Content -Path $sourceFile -Raw -Encoding UTF8

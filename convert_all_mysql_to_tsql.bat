@@ -64,16 +64,16 @@ echo ========================================================================
 echo Conversion Complete!
 echo ========================================================================
 echo.
-echo Generated T-SQL files:
-echo   * hira_doc_tsql_full.sql
-echo   * hira_evidence_tsql.sql
+echo Generated T-SQL files (in convert_result\):
+echo   * convert_result\hira_doc_tsql_full.sql
+echo   * convert_result\hira_evidence_tsql.sql
 echo.
 echo Next Steps:
 echo   1. Open SQL Server Management Studio (SSMS)
 echo   2. Connect to target SQL Server instance
-echo   3. Open hira_doc_tsql_full.sql
+echo   3. Open convert_result\hira_doc_tsql_full.sql
 echo   4. Execute (F5)
-echo   5. Open hira_evidence_tsql.sql
+echo   5. Open convert_result\hira_evidence_tsql.sql
 echo   6. Execute (F5)
 echo   7. Verify: SELECT COUNT(*) FROM hira_doc; (should be 226)
 echo   8. Verify: SELECT COUNT(*) FROM hira_evidence; (should be 7)

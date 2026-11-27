@@ -124,9 +124,9 @@ if ($failedTables.Count -gt 0) {
 	Write-Host ""
 }
 
-Write-Host "Generated T-SQL files:" -ForegroundColor Yellow
-Write-Host "  * hira_doc_tsql_full.sql" -ForegroundColor Gray
-Write-Host "  * hira_evidence_tsql.sql" -ForegroundColor Gray
+Write-Host "Generated T-SQL files in convert_result/:" -ForegroundColor Yellow
+Write-Host "  * convert_result/hira_doc_tsql_full.sql" -ForegroundColor Gray
+Write-Host "  * convert_result/hira_evidence_tsql.sql" -ForegroundColor Gray
 Write-Host ""
 
 Write-Host "Next Steps:" -ForegroundColor Yellow

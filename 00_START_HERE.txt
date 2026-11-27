@@ -21,7 +21,7 @@ D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\
 │  ├─ convert_hira_evidence_mysql_to_tsql.py     [Python]
 │  └─ convert_hira_evidence_mysql_to_tsql.ps1    [PowerShell]
 │
-├─ 🎯 MASTER RUNNERS (Recommended)
+├─ 🎯 MASTER RUNNERS (Recommended)https://immi.homeaffairs.gov.au/what-we-do/whm-program/latest-news/new-work-and-holiday-subclass-462-visa-pre-application-process
 │  ├─ convert_all_mysql_to_tsql.bat              [Batch]
 │  └─ convert_all_mysql_to_tsql.ps1              [PowerShell]
 │
@@ -38,8 +38,9 @@ D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\
 │     └─ hira_evidence.sql                       [7 rows, binary BLOB]
 │
 └─ ⏳ GENERATED OUTPUT (Created after running)
-   ├─ hira_doc_tsql_full.sql                     [50-100 MB]
-   └─ hira_evidence_tsql.sql                     [10-20 MB]
+   └─ convert_result/
+      ├─ hira_doc_tsql_full.sql
+      └─ hira_evidence_tsql.sql
 ```
 
 ---
@@ -69,9 +70,9 @@ D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\
 │                                                                 │
 │  1. Open SQL Server Management Studio (SSMS)                   │
 │  2. Connect to your SQL Server instance                        │
-│  3. File → Open → Select "hira_doc_tsql_full.sql"              │
+│  3. File → Open → Select "convert_result/hira_doc_tsql_full.sql" │
 │  4. Press F5 to execute                                        │
-│  5. Repeat for "hira_evidence_tsql.sql"                        │
+│  5. Repeat for "convert_result/hira_evidence_tsql.sql"         │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 

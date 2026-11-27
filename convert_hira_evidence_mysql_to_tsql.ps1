@@ -27,8 +27,8 @@
 
 [CmdletBinding()]
 param(
-	[string]$InputFile = 'D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\raw\hira_evidence.sql',
-	[string]$OutputFile = 'D:\PLH\DATA_ENGINEER\XMMS_DB\lara-xmms\hira_evidence_tsql.sql'
+	[string]$InputFile = "$PSScriptRoot\raw\hira_evidence.sql",
+	[string]$OutputFile = "$PSScriptRoot\convert_result\hira_evidence_tsql.sql"
 )
 
 # Check input file exists
@@ -290,6 +290,10 @@ $output += "-- Migration complete. $($rows.Count) rows converted successfully."
 # Write output file
 Write-Host "Writing output file..."
 try {
+	$outputDir = Split-Path -Parent $OutputFile
+	if ($outputDir -and -not (Test-Path $outputDir)) {
+		New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+	}
 	$output | Out-File -FilePath $OutputFile -Encoding UTF8
 	Write-Host "✓ Output written to: $OutputFile" -ForegroundColor Green
 	Write-Host "✓ Total rows converted: $($rows.Count)" -ForegroundColor Green
