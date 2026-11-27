@@ -290,11 +290,17 @@ class HiraEvidenceConverter:
 		if value.upper() == 'NULL':
 			return 'NULL'
 
+		# Check for MySQL binary introducer (_binary 0x... or _binary '...')
+		if value.lower().startswith('_binary'):
+			val_without_prefix = value[7:].strip()
+			if val_without_prefix.lower().startswith('0x'):
+				return val_without_prefix
+			value = val_without_prefix
+
 		# Check for binary data (starts with 0x)
 		if value.lower().startswith('0x'):
 			# Hex-encoded binary data
-			# In T-SQL, use CONVERT(VARBINARY(MAX), '...', 2) or just the hex string
-			# For simplicity, preserve as 0x... literal
+			# In T-SQL, hex literal 0x... without quotes is typed as varbinary
 			return value
 
 		# Check for string literals (single-quoted)

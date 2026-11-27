@@ -150,6 +150,15 @@ function ConvertToTSQLValue {
 		return 'NULL'
 	}
 
+	# Binary data with MySQL introducer (_binary 0x...)
+	if ($value.ToLower().StartsWith('_binary')) {
+		$stripped = $value.Substring(7).Trim()
+		if ($stripped -match '^0x[0-9a-fA-F]+$') {
+			return $stripped
+		}
+		$value = $stripped
+	}
+
 	# Binary data (0x prefix) - hexadecimal BLOB
 	if ($value -match '^0x[0-9a-fA-F]+$') {
 		return $value  # Keep hex literal as-is
