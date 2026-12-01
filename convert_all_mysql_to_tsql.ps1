@@ -1,4 +1,4 @@
-#!/usr/bin/env powershell
+﻿#!/usr/bin/env powershell
 <#
 .SYNOPSIS
 	MySQL to T-SQL Conversion Master Script
@@ -11,7 +11,7 @@
 
 .PARAMETER Tables
 	Specific tables to convert. Defaults to all tables.
-	Valid options: 'hira_doc', 'hira_evidence'
+	Valid options: 'hira_doc', 'hira_evidence', 'hira_histories', 'hira_peraturan', 'hira_minor_tables', 'all'
 
 .EXAMPLE
 	.\convert_all_mysql_to_tsql.ps1
@@ -21,14 +21,14 @@
 
 .NOTES
 	Author: Database Migration Engineer
-	Date: 2024
-	Version: 1.0
-	Requires: PowerShell 5.0 or later
+	Date: 2025
+	Version: 2.0
+	Requires: PowerShell 5.0 or later, Python 3.7+
 #>
 
 [CmdletBinding()]
 param(
-	[ValidateSet('hira_doc', 'hira_evidence', 'all')]
+	[ValidateSet('hira_doc', 'hira_evidence', 'hira_histories', 'hira_peraturan', 'hira_minor_tables', 'all')]
 	[string]$Tables = 'all'
 )
 
@@ -46,24 +46,43 @@ Write-Host "====================================================================
 Write-Host ""
 
 Write-Host "This script will convert the following MySQL tables to T-SQL:" -ForegroundColor Yellow
-Write-Host "  1. hira_doc (226 rows)" -ForegroundColor Gray
-Write-Host "  2. hira_evidence (7 rows)" -ForegroundColor Gray
+Write-Host "  1. hira_doc (275 rows)" -ForegroundColor Gray
+Write-Host "  2. hira_evidence (10 rows)" -ForegroundColor Gray
+Write-Host "  3. hira_histories (1,347 rows)" -ForegroundColor Gray
+Write-Host "  4. hira_peraturan (1,357 rows)" -ForegroundColor Gray
+Write-Host "  5. hira_minor_tables (10 tables, 265 rows)" -ForegroundColor Gray
+Write-Host "  Total: 14 tables, 3,254 rows" -ForegroundColor Yellow
 Write-Host ""
 
 $convertedTables = @()
 $failedTables = @()
 
-# Define converter scripts
-$converters = @{
+# Define converter scripts (using Python converters)
+$converters = [ordered]@{
 	'hira_doc' = @{
-		script = '.\convert_hira_doc_mysql_to_tsql.ps1'
+		script = 'convert_hira_doc_mysql_to_tsql.py'
 		name = 'hira_doc'
-		rows = 226
+		rows = 275
 	}
 	'hira_evidence' = @{
-		script = '.\convert_hira_evidence_mysql_to_tsql.ps1'
+		script = 'convert_hira_evidence_mysql_to_tsql.py'
 		name = 'hira_evidence'
-		rows = 7
+		rows = 10
+	}
+	'hira_histories' = @{
+		script = 'convert_hira_histories_mysql_to_tsql.py'
+		name = 'hira_histories'
+		rows = 1347
+	}
+	'hira_peraturan' = @{
+		script = 'convert_hira_peraturan_mysql_to_tsql.py'
+		name = 'hira_peraturan'
+		rows = 1357
+	}
+	'hira_minor_tables' = @{
+		script = 'convert_hira_minor_tables_mysql_to_tsql.py'
+		name = 'hira_minor_tables (10 tables)'
+		rows = 265
 	}
 }
 
@@ -79,21 +98,27 @@ if ($Tables -eq 'all') {
 $i = 1
 foreach ($table in $tablesToRun) {
 	$converter = $converters[$table]
+	$scriptPath = Join-Path $scriptDir $converter.script
 
-	if (-not (Test-Path $converter.script)) {
-		Write-Host "✗ Converter script not found: $($converter.script)" -ForegroundColor Red
+	if (-not (Test-Path $scriptPath)) {
+		Write-Host "[ERROR] Converter script not found: $scriptPath" -ForegroundColor Red
 		$failedTables += $table
 		continue
 	}
 
-	Write-Host "[$i/$($tablesToRun.Count)] Converting $($converter.name) table ($($converter.rows) rows)..." -ForegroundColor Cyan
+	Write-Host "[$i/$($tablesToRun.Count)] Converting $($converter.name) ($($converter.rows) rows)..." -ForegroundColor Cyan
 
 	try {
-		& $converter.script
-		Write-Host "✓ $($converter.name) conversion completed!" -ForegroundColor Green
-		$convertedTables += $table
+		python $scriptPath
+		if ($LASTEXITCODE -eq 0) {
+			Write-Host "[OK] $($converter.name) conversion completed!" -ForegroundColor Green
+			$convertedTables += $table
+		} else {
+			Write-Host "[ERROR] $($converter.name) conversion failed with exit code $LASTEXITCODE" -ForegroundColor Red
+			$failedTables += $table
+		}
 	} catch {
-		Write-Host "✗ $($converter.name) conversion failed: $_" -ForegroundColor Red
+		Write-Host "[ERROR] $($converter.name) conversion failed: $_" -ForegroundColor Red
 		$failedTables += $table
 	}
 
@@ -108,7 +133,7 @@ Write-Host "====================================================================
 Write-Host ""
 
 if ($convertedTables.Count -gt 0) {
-	Write-Host "✓ Successfully converted tables:" -ForegroundColor Green
+	Write-Host "[OK] Successfully converted tables:" -ForegroundColor Green
 	foreach ($table in $convertedTables) {
 		$converter = $converters[$table]
 		Write-Host "  * $($converter.name) ($($converter.rows) rows)" -ForegroundColor Green
@@ -117,7 +142,7 @@ if ($convertedTables.Count -gt 0) {
 }
 
 if ($failedTables.Count -gt 0) {
-	Write-Host "✗ Failed conversions:" -ForegroundColor Red
+	Write-Host "[ERROR] Failed conversions:" -ForegroundColor Red
 	foreach ($table in $failedTables) {
 		Write-Host "  * $table" -ForegroundColor Red
 	}
@@ -127,17 +152,17 @@ if ($failedTables.Count -gt 0) {
 Write-Host "Generated T-SQL files in convert_result/:" -ForegroundColor Yellow
 Write-Host "  * convert_result/hira_doc_tsql_full.sql" -ForegroundColor Gray
 Write-Host "  * convert_result/hira_evidence_tsql.sql" -ForegroundColor Gray
+Write-Host "  * convert_result/hira_histories_tsql.sql" -ForegroundColor Gray
+Write-Host "  * convert_result/hira_peraturan_tsql.sql" -ForegroundColor Gray
+Write-Host "  * convert_result/hira_minor_tables_tsql.sql" -ForegroundColor Gray
+Write-Host ""
+Write-Host "Total: 14 tables, 3,254 rows ready for deployment." -ForegroundColor Green
 Write-Host ""
 
 Write-Host "Next Steps:" -ForegroundColor Yellow
-Write-Host "  1. Open SQL Server Management Studio (SSMS)" -ForegroundColor Gray
-Write-Host "  2. Connect to target SQL Server instance" -ForegroundColor Gray
-Write-Host "  3. For each generated file:" -ForegroundColor Gray
-Write-Host "     a. Open the file (File → Open → Query File)" -ForegroundColor Gray
-Write-Host "     b. Execute (F5 or Execute button)" -ForegroundColor Gray
-Write-Host "  4. Verify migrations:" -ForegroundColor Gray
-Write-Host "     SELECT COUNT(*) FROM [hira_doc];       -- expect 226" -ForegroundColor Gray
-Write-Host "     SELECT COUNT(*) FROM [hira_evidence];  -- expect 7" -ForegroundColor Gray
+Write-Host "  1. Run automated test suite: python test_conversions.py" -ForegroundColor Gray
+Write-Host "  2. Connect to target SQL Server / Azure SQL database" -ForegroundColor Gray
+Write-Host "  3. Deploy scripts in convert_result/ in order" -ForegroundColor Gray
 Write-Host ""
 
 Write-Host "========================================================================" -ForegroundColor Cyan
